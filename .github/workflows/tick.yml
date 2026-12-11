@@ -1,0 +1,22 @@
+name: Tick
+
+# GitHub does not start cron on the private fare repo. This public repo's
+# schedule does start, and its only job is to press "run" over there.
+on:
+  schedule:
+    - cron: "5 * * * *"
+    - cron: "35 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Start the fare check
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+        run: gh workflow run farewatch.yml --repo abhineetsagar/my-next-door-blog --ref main
