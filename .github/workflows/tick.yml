@@ -1,12 +1,18 @@
 name: Tick
 
-# GitHub does not start cron on the private fare repo. This public repo's
-# schedule does start, and its only job is to press "run" over there.
+# Off-peak minutes (13 and 43) avoid GitHub's congested :00/:05/:15/:30/:35/:45
+# cron slots. Target workflow enforces a 20m cooldown when source=cron.
 on:
   schedule:
-    - cron: "5 * * * *"
-    - cron: "35 * * * *"
+    - cron: "13 * * * *"
+    - cron: "43 * * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Set true to bypass the target workflow's 20m cooldown"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -19,4 +25,14 @@ jobs:
       - name: Start the fare check
         env:
           GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
-        run: gh workflow run farewatch.yml --repo abhineetsagar/my-next-door-blog --ref main
+          EVENT_NAME: ${{ github.event_name }}
+          FORCE_RUN: ${{ inputs.force }}
+        run: |
+          source="cron"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$FORCE_RUN" = "true" ]; then
+            source="manual"
+          fi
+          gh workflow run farewatch.yml \
+            --repo abhineetsagar/my-next-door-blog \
+            --ref main \
+            -f "source=$source"
