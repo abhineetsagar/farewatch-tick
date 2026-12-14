@@ -1,15 +1,13 @@
 name: Tick
 
-# Off-peak minutes (13 and 43) avoid GitHub's congested :00/:05/:15/:30/:35/:45
-# cron slots. Target workflow enforces a 20m cooldown when source=cron.
+# Every 6 hours at :13 UTC. Target workflow enforces a 5h cooldown when source=cron.
 on:
   schedule:
-    - cron: "13 * * * *"
-    - cron: "43 * * * *"
+    - cron: "13 */6 * * *"
   workflow_dispatch:
     inputs:
       force:
-        description: "Set true to bypass the target workflow's 20m cooldown"
+        description: "Set true to bypass the target workflow's 5h cooldown"
         required: false
         default: true
         type: boolean
