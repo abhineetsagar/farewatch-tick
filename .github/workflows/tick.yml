@@ -1,10 +1,9 @@
 name: Tick
 
-# Every 30m at :13 and :43 UTC. PAT-IXE updates every 30m; IXE-PAT updates every 6h.
+# Every 2h at :13 UTC. PAT-IXE only; IXE-PAT stopped.
 on:
   schedule:
-    - cron: "13 * * * *"
-    - cron: "43 * * * *"
+    - cron: "13 */2 * * *"
   workflow_dispatch:
     inputs:
       force:
